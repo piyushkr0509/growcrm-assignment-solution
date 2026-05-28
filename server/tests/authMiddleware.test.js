@@ -15,6 +15,21 @@ test('verifyIsSameUser allows users to access their own user record', () => {
     assert.equal(next.calledWithoutError(), true)
 })
 
+test('verifyIsSameUser compares ObjectId-like user ids safely', () => {
+    const req = {
+        params: { userId: '507f1f77bcf86cd799439011' },
+        user: {
+            _id: { toString: () => '507f1f77bcf86cd799439011' },
+            role: 'client',
+        },
+    }
+    const next = createNextSpy()
+
+    verifyIsSameUser(req, {}, next)
+
+    assert.equal(next.calledWithoutError(), true)
+})
+
 test('verifyIsSameUser allows managers and super admins to access other user records', () => {
     for (const role of ['manager', 'super_admin']) {
         const req = {

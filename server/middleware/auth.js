@@ -65,7 +65,7 @@ export const verifyIsSameUser = (req, res, next) => {
         const { userId } = req.params
         const allowedRoles = ['manager', 'super_admin']
 
-        if (req.user?._id === userId || allowedRoles.includes(req.user?.role)) {
+        if (req.user?._id?.toString() === userId || allowedRoles.includes(req.user?.role)) {
             return next()
         }
 

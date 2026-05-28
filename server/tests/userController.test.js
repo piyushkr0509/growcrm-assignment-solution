@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import User from '../models/user.js'
-import { createClient, createEmployee, updateUser } from '../controllers/user.js'
+import { createClient, createEmployee, getUser, updateUser } from '../controllers/user.js'
 import { createMockResponse, createMockUser, createNextSpy } from './helpers.js'
 
 const originalUserMethods = {
@@ -185,5 +185,36 @@ test('updateUser rejects duplicate user fields owned by another user', async () 
 
     assert.equal(next.lastError().status, 400)
     assert.match(next.lastError().message, /Username already exist/)
+    assert.equal(res.body, null)
+})
+
+test('getUser returns 404 when the user does not exist', async () => {
+    User.findById = async () => null
+
+    const req = { params: { userId: 'missing-user-id' } }
+    const res = createMockResponse()
+    const next = createNextSpy()
+
+    await getUser(req, res, next)
+
+    assert.equal(next.lastError().status, 404)
+    assert.match(next.lastError().message, /User not exist/)
+    assert.equal(res.body, null)
+})
+
+test('updateUser returns 404 when the user does not exist', async () => {
+    User.findById = async () => null
+
+    const req = {
+        params: { userId: 'missing-user-id' },
+        body: { firstName: 'Updated' },
+    }
+    const res = createMockResponse()
+    const next = createNextSpy()
+
+    await updateUser(req, res, next)
+
+    assert.equal(next.lastError().status, 404)
+    assert.match(next.lastError().message, /User not exist/)
     assert.equal(res.body, null)
 })

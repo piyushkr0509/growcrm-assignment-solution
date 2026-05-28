@@ -44,7 +44,7 @@ export const getUser = async (req, res, next) => {
 
         const { userId } = req.params
         const findedUser = await User.findById(userId)
-        if (!findedUser) return next(createError(401, 'User not exist'))
+        if (!findedUser) return next(createError(404, 'User not exist'))
 
         res.status(200).json({ result: toSafeUser(findedUser), message: 'user fetched seccessfully', success: true })
 
@@ -156,7 +156,7 @@ export const updateUser = async (req, res, next) => {
         const updatePayload = validateUpdateUserPayload(req.body)
 
         const findedUser = await User.findById(userId)
-        if (!findedUser) return next(createError(401, 'User not exist'))
+        if (!findedUser) return next(createError(404, 'User not exist'))
 
         await assertUniqueUserFields(updatePayload, userId)
 
@@ -179,7 +179,7 @@ export const updateRole = async (req, res, next) => {
         const { role } = req.body
 
         const findedUser = await User.findById(userId)
-        if (!findedUser) return next(createError(401, 'User not exist'))
+        if (!findedUser) return next(createError(404, 'User not exist'))
 
         const updatedUser = await User.findByIdAndUpdate(userId, { role }, { new: true })
         res.status(200).json({ result: toSafeUser(updatedUser), message: 'Role updated successfully', success: true })
@@ -193,7 +193,7 @@ export const deleteUser = async (req, res, next) => {
     try {
         const { userId } = req.params
         const findedUser = await User.findById(userId)
-        if (!findedUser) return next(createError(400, 'User not exist'))
+        if (!findedUser) return next(createError(404, 'User not exist'))
 
         const deletedUser = await User.findByIdAndDelete(userId)
         res.status(200).json({ result: toSafeUser(deletedUser), message: 'User deleted successfully', success: true })
