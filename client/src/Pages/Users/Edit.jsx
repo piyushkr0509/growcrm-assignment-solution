@@ -26,6 +26,7 @@ const EditModal = ({ open, setOpen }) => {
   /////////////////////////////////////// VARIABLES ///////////////////////////////////////
   const dispatch = useDispatch();
   const { currentEmployee, isFetching, error } = useSelector((state) => state.user);
+  const entityLabel = currentEmployee?.role === "client" ? "Client" : "Employee";
   const initialEmployeeState = {
     firstName: "",
     lastName: "",
@@ -44,6 +45,8 @@ const EditModal = ({ open, setOpen }) => {
   /////////////////////////////////////// FUNCTIONS ///////////////////////////////////////
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!currentEmployee?._id) return;
+
     dispatch(updateUser(currentEmployee._id, employeeData, employeeData?.role));
     setEmployeeData(initialEmployeeState);
     setOpen(false);
@@ -68,7 +71,7 @@ const EditModal = ({ open, setOpen }) => {
       maxWidth="sm"
       aria-describedby="alert-dialog-slide-description">
       <DialogTitle className="flex items-center justify-between">
-        <div className="text-sky-400 font-primary">Edit Employee</div>
+        <div className="text-sky-400 font-primary">Edit {entityLabel}</div>
         <div className="cursor-pointer" onClick={handleClose}>
           <PiXLight className="text-[25px]" />
         </div>
@@ -77,7 +80,7 @@ const EditModal = ({ open, setOpen }) => {
         <div className="flex flex-col gap-2 p-3 text-gray-500 font-primary">
           <div className="text-xl flex justify-start items-center gap-2 font-normal">
             <PiNotepad size={23} />
-            <span>Employee Detials</span>
+            <span>{entityLabel} Details</span>
           </div>
           <Divider />
           <table className="mt-4">
@@ -111,7 +114,7 @@ const EditModal = ({ open, setOpen }) => {
                     fullWidth
                     placeholder="Optional"
                     value={employeeData?.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
                   />
                 </td>
               </tr>

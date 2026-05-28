@@ -146,16 +146,24 @@ const usersSlice = createSlice({
             state.clients = filteredUsers;
         },
 
-        createClientReducer: (state, action) => { state.clients = [action.payload, ...state.clients] },
-        createEmployeeReducer: (state, action) => { state.employees = [action.payload, ...state.employees] },
+        createClientReducer: (state, action) => {
+            state.clients = [action.payload, ...state.clients]
+            state.allClients = [action.payload, ...state.allClients]
+        },
+        createEmployeeReducer: (state, action) => {
+            state.employees = [action.payload, ...state.employees]
+            state.allEmployees = [action.payload, ...state.allEmployees]
+        },
 
         updateUserReducer: (state, action) => {
             switch (action.payload.role) {
                 case 'client':
                     state.clients = state.clients.map(c => c = c._id == action.payload._id ? action.payload : c)
+                    state.allClients = state.allClients.map(c => c = c._id == action.payload._id ? action.payload : c)
                     break;
                 case 'employee':
                     state.employees = state.employees.map(e => e = e._id == action.payload._id ? action.payload : e)
+                    state.allEmployees = state.allEmployees.map(e => e = e._id == action.payload._id ? action.payload : e)
                     break;
                 default:
                     break;
@@ -165,9 +173,11 @@ const usersSlice = createSlice({
             switch (action.payload.role) {
                 case 'client':
                     state.clients = state.clients.filter(c => c._id != action.payload._id)
+                    state.allClients = state.allClients.filter(c => c._id != action.payload._id)
                     break;
                 case 'employee':
                     state.employees = state.employees.filter(e => e._id != action.payload._id)
+                    state.allEmployees = state.allEmployees.filter(e => e._id != action.payload._id)
                     break;
                 default:
                     break;

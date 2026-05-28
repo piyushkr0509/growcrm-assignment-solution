@@ -6,8 +6,10 @@ import { Chip, FormControl, Input, InputAdornment, Tooltip } from "@mui/material
 import { PiMagnifyingGlass } from "react-icons/pi";
 import { FiFilter } from "react-icons/fi";
 import CreateUser from "./CreateEmployee";
+import CreateClient from "./CreateClient";
 import Filter from "./Filter";
 import { searchUserReducer } from "../../redux/reducer/user";
+import { useSelector } from "react-redux";
 
 const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
@@ -21,6 +23,7 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
     ? `Create ${pathname.split("/")[1].slice(0, -1)}`
     : pathname.split("/")[1];
   const descriptionElementRef = useRef(null);
+  const { loggedUser } = useSelector((state) => state.user);
 
   ///////////////////////////////////////// STATES ///////////////////////////////////////////////////
   const [open, setOpen] = useState(false);
@@ -110,7 +113,7 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
               <FormControl>
                 <Input
                   name="search"
-                  fullWidth="true"
+                  fullWidth
                   placeholder="Search Clients"
                   startAdornment={
                     <InputAdornment position="start">
@@ -120,10 +123,25 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
                 />
               </FormControl>
             </div>
+            {loggedUser?.role !== "employee" && (
+              <div>
+                <Tooltip title="Add New Client" placement="top" arrow>
+                  <div onClick={handleCreateopen("body")}>
+                    <button className="bg-primary-red hover:bg-red-400 transition-all text-white w-[44px] h-[44px] flex justify-center items-center rounded-full shadow-xl">
+                      <Add />
+                    </button>
+                  </div>
+                </Tooltip>
+              </div>
+            )}
           </div>
         )}
       </div>
-      <CreateUser open={open} scroll={scroll} setOpen={setOpen} />
+      {pathArr.includes("clients") ? (
+        <CreateClient open={open} scroll={scroll} setOpen={setOpen} />
+      ) : (
+        <CreateUser open={open} scroll={scroll} setOpen={setOpen} />
+      )}
       <Filter open={openFilters} setOpen={setOpenFilters} setIsFiltered={setIsFiltered} />
     </div>
   );
